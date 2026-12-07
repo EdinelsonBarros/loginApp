@@ -24,15 +24,13 @@
             <h2>Cadastro</h2>
             <p class="subtitle">Leva menos de um minuto.</p>
 
-            <p th:if="${param.registered}" class="info" role="status">
-                Cadastro realizado com sucesso.
-            </p>
-
-            <p th:if="${param.error}" class="alert-box" role="alert">
-                Não foi possível realizar o cadastro. Confira os dados.
-            </p>
+            <p th:if="${registrationError}"
+               th:text="${registrationError}"
+               class="alert-box"
+               role="alert"></p>
 
             <form th:action="@{/auth/register}" method="post" class="form">
+
                 <div class="field">
                     <label for="name">Nome</label>
                     <input type="text" id="name" name="name"

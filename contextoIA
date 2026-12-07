@@ -808,7 +808,7 @@ package org.example.loginapp.controllers;
 
 import lombok.RequiredArgsConstructor;
 import org.example.loginapp.domain.UserEntity;
-import org.example.loginapp.dto.RegisterRequest;
+import org.example.loginapp.dto.UserRegisterRequest;
 import org.example.loginapp.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

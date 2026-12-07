@@ -23,10 +23,8 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        System.out.println("Tentando autenticar: " + email);
         UserEntity user = userRepository.findByUserEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
-        System.out.println("Usuário encontrado, hash: " + user.getHashPassword());
 
         List<GrantedAuthority> authorities = userRoleRepository.findByUserEntity(user).stream()
                 .map(ur -> new SimpleGrantedAuthority("ROLE_" + ur.getRole().getRoleName()))
