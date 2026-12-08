@@ -6,23 +6,25 @@ import org.example.loginapp.domain.Company;
 import org.example.loginapp.domain.CompanyManaging;
 import org.example.loginapp.domain.UserEntity;
 import org.example.loginapp.dto.CompanyRegistrationRequest;
+import org.example.loginapp.exceptions.CompanyException;
 import org.example.loginapp.repositories.CompanyManagingRepository;
 import org.example.loginapp.repositories.CompanyRepository;
 import org.example.loginapp.repositories.UserRepository;
+import org.example.loginapp.services.CompanyRegisterService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
-public class CompanyController {
+public class CompanyRegisterController {
 
-    private final CompanyRepository companyRepository;
     private final UserRepository userRepository;
-    private final CompanyManagingRepository companyManagingRepository;
+    private final CompanyRegisterService companyService;
 
     @GetMapping("/companyRegister")
     public String companyRegister(
@@ -43,9 +45,9 @@ public class CompanyController {
             @Valid @ModelAttribute("companyForm")
             CompanyRegistrationRequest form,
             BindingResult bindingResult,
-            Authentication authentication
-    ) {
-        if (companyRepository.existsByCnpj(form.cnpj())) {
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        if (companyService.companyExist(form)) {
             bindingResult.rejectValue(
                     "cnpj",
                     "company.cnpj.duplicate",
@@ -59,25 +61,15 @@ public class CompanyController {
 
         UserEntity user = userRepository.findByUserEmail(authentication.getName())
                 .orElseThrow();
+        try {
+            companyService.saveCompany(form, user);
+            return "redirect:/companyRegister?registered";
+        } catch (CompanyException e){
+            redirectAttributes.addFlashAttribute("registrationError",e.getMessage());
+            return "companyRegister";
 
-        Company company = new Company();
-        company.setNomeFantasia(form.nomeFantasia());
-        company.setCompanySocialName(form.companySocialName());
-        company.setCnpj(form.cnpj());
-        company.setEmail(form.email());
-        company.setPostalCode(form.postalCode());
-        company.setAddress(form.address());
-        company.setAddressNumber(form.addressNumber());
-        company.setCity(form.city());
+        }
 
-        companyRepository.save(company);
 
-        CompanyManaging companyManaging = new CompanyManaging();
-        companyManaging.setCompany(company);
-        companyManaging.setUserEntity(user);
-
-        companyManagingRepository.save(companyManaging);
-
-        return "redirect:/companyRegister?registered";
     }
 }
