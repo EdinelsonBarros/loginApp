@@ -42,8 +42,6 @@ public class BffController {
     private final RestClient restClient = RestClient.create();
     private final MenuService menuService;
 
-    //private final MenuService menuService = new MenuService();
-
     @Value("${bff.token-uri:http://localhost:9000/oauth2/token}")
     private String tokenUri;
 
